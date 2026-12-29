@@ -52,23 +52,6 @@ class TestSIMDDistances(ScipyRefMixin, unittest.TestCase):
         new_dis = faiss.pairwise_distances(xq, yb, faiss.METRIC_L2)
         self.assertTrue(np.allclose(ref_dis, new_dis))
 
-
-# These metrics always run at SIMDLevel::NONE (with_VectorDistance), so one
-# level is enough.
-class TestExtraDistances(ScipyRefMixin, unittest.TestCase):
-    def test_Lp(self):
-        p = 1.5
-        xq, yb = self.make_example()
-        ref_dis = np.array(
-            [
-                [scipy.spatial.distance.minkowski(x, y, p) for y in yb]
-                for x in xq
-            ]
-        )
-        new_dis = faiss.pairwise_distances(xq, yb, faiss.METRIC_Lp, p)
-        new_dis = new_dis ** (1 / p)
-        self.assertTrue(np.allclose(ref_dis, new_dis))
-
     def test_canberra(self):
         self.run_simple_dis_test(
             scipy.spatial.distance.canberra, faiss.METRIC_Canberra
@@ -170,6 +153,23 @@ class TestExtraDistances(ScipyRefMixin, unittest.TestCase):
             ]
         )
         new_dis = faiss.pairwise_distances(xq, yb, faiss.METRIC_Jaccard)
+        self.assertTrue(np.allclose(ref_dis, new_dis))
+
+
+# These metrics always run at SIMDLevel::NONE (with_VectorDistance), so one
+# level is enough.
+class TestExtraDistances(ScipyRefMixin, unittest.TestCase):
+    def test_Lp(self):
+        p = 1.5
+        xq, yb = self.make_example()
+        ref_dis = np.array(
+            [
+                [scipy.spatial.distance.minkowski(x, y, p) for y in yb]
+                for x in xq
+            ]
+        )
+        new_dis = faiss.pairwise_distances(xq, yb, faiss.METRIC_Lp, p)
+        new_dis = new_dis ** (1 / p)
         self.assertTrue(np.allclose(ref_dis, new_dis))
 
     def test_nan_euclidean(self):
